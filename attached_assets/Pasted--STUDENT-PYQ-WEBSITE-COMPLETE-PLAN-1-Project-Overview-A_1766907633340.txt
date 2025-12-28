@@ -1,0 +1,238 @@
+🎓 STUDENT PYQ WEBSITE – COMPLETE PLAN
+1️⃣ Project Overview
+
+A website where students can download Previous Year Question Papers (PYQs) for courses like:
+
+MBBS
+
+BDS
+
+BMLT
+
+Radiology
+
+D.Pharm
+
+BSc Nursing
+
+(Admin can add more branches anytime)
+
+Students can filter PYQs by:
+
+Branch
+
+Semester
+
+Year
+
+Subject (optional)
+
+Admin has full control over data and files.
+
+2️⃣ User Roles
+👨‍🎓 Student (Public User)
+
+View available branches
+
+Select branch → semester → year
+
+Download PYQ PDFs
+
+No login required (recommended for simplicity)
+
+👨‍💼 Admin
+
+Secure login
+
+Add / Edit / Delete:
+
+Branch
+
+Semester
+
+Year
+
+PYQ PDFs
+
+Upload PDF files
+
+Manage website content
+
+3️⃣ Website Pages Structure
+🌐 Frontend (Student Side)
+
+Home Page
+
+Website intro
+
+Branch cards (MBBS, BDS, etc.)
+
+Branch Page
+
+Shows semesters of selected branch
+
+Semester Page
+
+Shows available years
+
+PYQ List Page
+
+List of question papers
+
+Download button for PDF
+
+Search / Filter (Optional but Powerful)
+
+Filter by branch, semester, year
+
+🔐 Admin Panel Pages
+
+Admin Login Page
+
+Dashboard
+
+Total branches
+
+Total PYQs
+
+Upload shortcut
+
+Branch Management
+
+Add branch
+
+Edit branch name
+
+Delete branch
+
+Semester Management
+
+Add semester (1–8)
+
+Assign to branch
+
+PYQ Management
+
+Upload PDF
+
+Select:
+
+Branch
+
+Semester
+
+Year
+
+Subject (optional)
+
+Edit / Delete PYQ
+
+4️⃣ Database Design (Very Important)
+📂 Tables Structure
+1. admins
+id
+username
+password (encrypted)
+
+2. branches
+id
+branch_name
+status
+
+3. semesters
+id
+branch_id
+semester_number
+
+4. pyqs
+id
+branch_id
+semester_id
+year
+subject_name
+pdf_file_path
+upload_date
+
+5️⃣ File Upload System
+
+Only PDF allowed
+
+Max file size (e.g., 10–20MB)
+
+Files stored in:
+
+/uploads/branch_name/semester/year/
+
+
+Example:
+
+uploads/MBBS/SEM-1/2022/anatomy.pdf
+
+6️⃣ Technology Stack (Recommended)
+🖥 Frontend
+
+HTML
+
+CSS (Bootstrap / Tailwind)
+
+JavaScript
+
+⚙ Backend
+
+PHP (Laravel) OR Node.js
+
+REST APIs
+
+🗄 Database
+
+MySQL / MariaDB
+
+☁ Hosting
+
+Shared Hosting (for start)
+
+VPS later if traffic increases
+
+7️⃣ Security Features
+
+Admin authentication
+
+Password hashing
+
+File upload validation
+
+Admin-only routes
+
+SQL injection protection
+
+8️⃣ Extra Features (Future Scope)
+
+Student login (optional)
+
+Bookmark PYQs
+
+Analytics (most downloaded PYQs)
+
+Mobile app later
+
+Google Drive backup
+
+SEO optimization
+
+9️⃣ Development Timeline
+Phase	Time
+UI Design	3–5 days
+Backend Setup	5–7 days
+Admin Panel	5 days
+File Upload System	2 days
+Testing & Fixes	3 days
+Deployment	1 day
+🔟 Final Output
+
+You will get:
+
+Fully working Student PYQ Website
+
+Easy-to-use Admin Panel
+
+Scalable system for future courses
