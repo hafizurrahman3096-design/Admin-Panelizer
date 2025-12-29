@@ -1,5 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
+import { useTheme } from "@/components/ThemeProvider";
 import { 
   LayoutDashboard, 
   BookOpen, 
@@ -7,7 +8,8 @@ import {
   FileText, 
   LogOut,
   Menu,
-  X
+  Moon,
+  Sun
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -20,6 +22,7 @@ interface AdminLayoutProps {
 export function AdminLayout({ children }: AdminLayoutProps) {
   const [location] = useLocation();
   const { logout, isLoggingOut } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
 
   const links = [
@@ -57,7 +60,15 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         })}
       </nav>
 
-      <div className="px-4 mt-auto border-t pt-4">
+      <div className="px-4 mt-auto border-t pt-4 space-y-2">
+        <Button 
+          variant="ghost" 
+          className="w-full justify-start"
+          onClick={toggleTheme}
+        >
+          {theme === "light" ? <Moon className="h-5 w-5 mr-3" /> : <Sun className="h-5 w-5 mr-3" />}
+          {theme === "light" ? "Dark Mode" : "Light Mode"}
+        </Button>
         <Button 
           variant="ghost" 
           className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10"

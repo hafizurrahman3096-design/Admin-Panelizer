@@ -13,7 +13,8 @@ export const admins = pgTable("admins", {
 
 export const universities = pgTable("universities", {
   id: serial("id").primaryKey(),
-  name: text("name").notNull().unique(), // e.g., "University of Delhi", "JAMIA"
+  name: text("name").notNull().unique(),
+  logoPath: text("logo_path"),
 });
 
 export const branches = pgTable("branches", {

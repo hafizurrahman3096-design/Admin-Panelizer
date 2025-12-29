@@ -5,6 +5,7 @@ import { z } from "zod";
 import { useBranches } from "@/hooks/use-branches";
 import { useSemesters } from "@/hooks/use-semesters";
 import { usePyqs } from "@/hooks/use-pyqs";
+import { useUniversities } from "@/hooks/use-universities";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -32,17 +33,20 @@ import { Input } from "@/components/ui/input";
 import { Upload, FileUp, Loader2 } from "lucide-react";
 
 const uploadSchema = z.object({
+  universityId: z.string().min(1, "University is required"),
   branchId: z.string().min(1, "Branch is required"),
   semesterId: z.string().min(1, "Semester is required"),
   year: z.string().min(4, "Valid year is required"),
   subjectName: z.string().min(2, "Subject name is required"),
   file: z.instanceof(FileList).refine((files) => files?.length === 1, "File is required"),
+  logo: z.instanceof(FileList).optional(),
 });
 
 type UploadFormValues = z.infer<typeof uploadSchema>;
 
 export function PyqUploadDialog() {
   const [open, setOpen] = useState(false);
+  const { universities } = useUniversities();
   const { branches } = useBranches();
   const { createPyq, isCreating } = usePyqs();
   
@@ -51,7 +55,10 @@ export function PyqUploadDialog() {
   });
 
   const selectedBranchId = form.watch("branchId");
+  const selectedUniversityId = form.watch("universityId");
   const { semesters } = useSemesters(selectedBranchId ? parseInt(selectedBranchId) : undefined);
+  
+  const filteredBranches = branches?.filter(b => !selectedUniversityId || b.universityId === parseInt(selectedUniversityId));
 
   async function onSubmit(values: UploadFormValues) {
     const formData = new FormData();
@@ -60,6 +67,9 @@ export function PyqUploadDialog() {
     formData.append("year", values.year);
     formData.append("subjectName", values.subjectName);
     formData.append("file", values.file[0]);
+    if (values.logo && values.logo.length > 0) {
+      formData.append("logo", values.logo[0]);
+    }
 
     try {
       await createPyq(formData);
@@ -91,18 +101,43 @@ export function PyqUploadDialog() {
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
               control={form.control}
+              name="universityId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>University</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a university" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {universities?.map((u) => (
+                        <SelectItem key={u.id} value={String(u.id)}>
+                          {u.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
               name="branchId"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Branch</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!selectedUniversityId}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select a branch" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {branches?.map((b) => (
+                      {filteredBranches?.map((b) => (
                         <SelectItem key={b.id} value={String(b.id)}>
                           {b.name}
                         </SelectItem>
@@ -183,6 +218,36 @@ export function PyqUploadDialog() {
                 )}
               />
             </div>
+
+            <FormField
+              control={form.control}
+              name="logo"
+              render={({ field: { onChange, value, ...field } }) => (
+                <FormItem>
+                  <FormLabel>University Logo (Optional)</FormLabel>
+                  <FormControl>
+                    <div className="flex items-center justify-center w-full">
+                      <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50 transition-colors">
+                        <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                          <FileUp className="w-6 h-6 mb-1 text-muted-foreground" />
+                          <p className="text-xs text-muted-foreground">
+                            {value && value.length > 0 ? value[0].name : "Click to upload logo (PNG, JPG)"}
+                          </p>
+                        </div>
+                        <input 
+                          type="file" 
+                          className="hidden" 
+                          accept=".png,.jpg,.jpeg"
+                          onChange={(e) => onChange(e.target.files)}
+                          {...field}
+                        />
+                      </label>
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <FormField
               control={form.control}
