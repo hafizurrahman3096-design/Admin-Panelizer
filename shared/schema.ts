@@ -11,9 +11,15 @@ export const admins = pgTable("admins", {
   password: text("password").notNull(),
 });
 
+export const universities = pgTable("universities", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(), // e.g., "University of Delhi", "JAMIA"
+});
+
 export const branches = pgTable("branches", {
   id: serial("id").primaryKey(),
-  name: text("name").notNull().unique(), // e.g., "MBBS", "BDS"
+  universityId: integer("university_id").notNull().references(() => universities.id),
+  name: text("name").notNull(), // e.g., "MBBS", "BDS"
 });
 
 export const semesters = pgTable("semesters", {
@@ -34,7 +40,15 @@ export const pyqs = pgTable("pyqs", {
 
 // === RELATIONS ===
 
-export const branchesRelations = relations(branches, ({ many }) => ({
+export const universitiesRelations = relations(universities, ({ many }) => ({
+  branches: many(branches),
+}));
+
+export const branchesRelations = relations(branches, ({ one, many }) => ({
+  university: one(universities, {
+    fields: [branches.universityId],
+    references: [universities.id],
+  }),
   semesters: many(semesters),
   pyqs: many(pyqs),
 }));
@@ -61,6 +75,7 @@ export const pyqsRelations = relations(pyqs, ({ one }) => ({
 // === BASE SCHEMAS ===
 
 export const insertAdminSchema = createInsertSchema(admins).omit({ id: true });
+export const insertUniversitySchema = createInsertSchema(universities).omit({ id: true });
 export const insertBranchSchema = createInsertSchema(branches).omit({ id: true });
 export const insertSemesterSchema = createInsertSchema(semesters).omit({ id: true });
 export const insertPyqSchema = createInsertSchema(pyqs).omit({ id: true, uploadDate: true });
@@ -68,11 +83,13 @@ export const insertPyqSchema = createInsertSchema(pyqs).omit({ id: true, uploadD
 // === EXPLICIT API CONTRACT TYPES ===
 
 export type Admin = typeof admins.$inferSelect;
+export type University = typeof universities.$inferSelect;
 export type Branch = typeof branches.$inferSelect;
 export type Semester = typeof semesters.$inferSelect;
 export type Pyq = typeof pyqs.$inferSelect;
 
 export type InsertAdmin = z.infer<typeof insertAdminSchema>;
+export type InsertUniversity = z.infer<typeof insertUniversitySchema>;
 export type InsertBranch = z.infer<typeof insertBranchSchema>;
 export type InsertSemester = z.infer<typeof insertSemesterSchema>;
 export type InsertPyq = z.infer<typeof insertPyqSchema>;
@@ -83,4 +100,5 @@ export type PyqResponse = Pyq & { branch?: Branch; semester?: Semester };
 export interface AdminStats {
   totalBranches: number;
   totalPyqs: number;
+  totalUniversities: number;
 }

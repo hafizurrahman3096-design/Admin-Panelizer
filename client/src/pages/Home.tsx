@@ -1,17 +1,23 @@
 import { Layout } from "@/components/Layout";
 import { useBranches } from "@/hooks/use-branches";
+import { useUniversities } from "@/hooks/use-universities";
 import { BranchCard } from "@/components/BranchCard";
 import { Loader2, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function Home() {
-  const { branches, isLoading } = useBranches();
+  const { branches, isLoading: branchesLoading } = useBranches();
+  const { universities, isLoading: universitiesLoading } = useUniversities();
   const [search, setSearch] = useState("");
+  const [selectedUniversity, setSelectedUniversity] = useState<string>("all");
 
-  const filteredBranches = branches?.filter(b => 
-    b.name.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredBranches = branches?.filter(b => {
+    const matchesSearch = b.name.toLowerCase().includes(search.toLowerCase());
+    const matchesUniversity = selectedUniversity === "all" || b.universityId === parseInt(selectedUniversity);
+    return matchesSearch && matchesUniversity;
+  });
 
   return (
     <Layout>
@@ -29,14 +35,30 @@ export default function Home() {
             Access a comprehensive collection of previous year question papers for MBBS, BDS, and other medical streams. Organized, searchable, and always free.
           </p>
           
-          <div className="max-w-md mx-auto relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-            <Input 
-              className="pl-10 py-6 text-lg rounded-2xl shadow-lg border-primary/10 focus:border-primary focus:ring-4 focus:ring-primary/10 bg-background"
-              placeholder="Search for your branch..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
+          <div className="max-w-2xl mx-auto space-y-4">
+            <Select value={selectedUniversity || "all"} onValueChange={setSelectedUniversity}>
+              <SelectTrigger className="py-6 text-lg rounded-2xl shadow-lg border-primary/10 focus:border-primary bg-background">
+                <SelectValue placeholder="Select your university..." />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Universities</SelectItem>
+                {universities?.map((uni) => (
+                  <SelectItem key={uni.id} value={uni.id.toString()}>
+                    {uni.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Input 
+                className="pl-10 py-6 text-lg rounded-2xl shadow-lg border-primary/10 focus:border-primary focus:ring-4 focus:ring-primary/10 bg-background"
+                placeholder="Search for your branch..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
           </div>
         </div>
         
@@ -53,7 +75,7 @@ export default function Home() {
             <div className="h-px bg-border flex-1 ml-6" />
           </div>
 
-          {isLoading ? (
+          {branchesLoading || universitiesLoading ? (
             <div className="flex justify-center py-20">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { insertAdminSchema, insertBranchSchema, insertSemesterSchema, insertPyqSchema, branches, semesters, pyqs, admins } from './schema';
+import { insertAdminSchema, insertUniversitySchema, insertBranchSchema, insertSemesterSchema, insertPyqSchema, branches, semesters, pyqs, admins, universities } from './schema';
 
 export const errorSchemas = {
   validation: z.object({
@@ -55,15 +55,45 @@ export const api = {
         200: z.object({
           totalBranches: z.number(),
           totalPyqs: z.number(),
+          totalUniversities: z.number(),
         }),
         401: errorSchemas.unauthorized,
       },
     }
   },
+  universities: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/universities',
+      responses: {
+        200: z.array(z.custom<typeof universities.$inferSelect>()),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/universities',
+      input: insertUniversitySchema,
+      responses: {
+        201: z.custom<typeof universities.$inferSelect>(),
+        400: errorSchemas.validation,
+        401: errorSchemas.unauthorized,
+      },
+    },
+    delete: {
+      method: 'DELETE' as const,
+      path: '/api/universities/:id',
+      responses: {
+        204: z.void(),
+        401: errorSchemas.unauthorized,
+        404: errorSchemas.notFound,
+      },
+    },
+  },
   branches: {
     list: {
       method: 'GET' as const,
-      path: '/api/branches',
+      path: '/api/branches', // Query param ?universityId=...
+      input: z.object({ universityId: z.coerce.number().optional() }).optional(),
       responses: {
         200: z.array(z.custom<typeof branches.$inferSelect>()),
       },
@@ -130,7 +160,6 @@ export const api = {
         200: z.array(z.custom<typeof pyqs.$inferSelect & { branch: typeof branches.$inferSelect, semester: typeof semesters.$inferSelect }>()),
       },
     },
-    // Create is handled via multipart/form-data, input validation happens manually in the handler or via separate helper
     create: {
       method: 'POST' as const,
       path: '/api/pyqs',

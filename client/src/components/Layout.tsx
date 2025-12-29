@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { BookOpen, GraduationCap, ArrowLeft } from "lucide-react";
+import { BookOpen, GraduationCap, ArrowLeft, Mail, Phone, Instagram, Linkedin, Github } from "lucide-react";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -50,9 +50,67 @@ export function Layout({ children, showBack }: LayoutProps) {
       </main>
 
       <footer className="border-t py-8 bg-secondary/30">
-        <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
-          <p className="mb-2">&copy; {new Date().getFullYear()} MedStudy PYQ Portal. All rights reserved.</p>
-          <p>Helping medical students succeed, one question at a time.</p>
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+            {/* Brand */}
+            <div className="text-center md:text-left">
+              <p className="font-bold text-foreground mb-2">MedStudyPYQ</p>
+              <p className="text-sm text-muted-foreground">Helping medical students succeed, one question at a time.</p>
+            </div>
+            
+            {/* Contact Info */}
+            <div className="text-center">
+              <p className="font-bold text-foreground mb-3">Contact</p>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <div className="flex items-center justify-center gap-2">
+                  <Phone className="h-4 w-4" />
+                  <a href="tel:+919395236443" className="hover:text-primary transition-colors">9395236443</a>
+                </div>
+                <div className="flex items-center justify-center gap-2">
+                  <Mail className="h-4 w-4" />
+                  <a href="mailto:web930653@gmail.com" className="hover:text-primary transition-colors">web930653@gmail.com</a>
+                </div>
+              </div>
+            </div>
+            
+            {/* Social Links */}
+            <div className="text-center md:text-right">
+              <p className="font-bold text-foreground mb-3">Follow</p>
+              <div className="flex gap-4 justify-center md:justify-end">
+                <a 
+                  href="https://www.instagram.com/hafizur805?igsh=Mmd4dzFxdzR5djNz" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-primary transition-colors"
+                  aria-label="Instagram"
+                >
+                  <Instagram className="h-5 w-5" />
+                </a>
+                <a 
+                  href="https://www.linkedin.com/in/hafizur-rahman-767655292?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-primary transition-colors"
+                  aria-label="LinkedIn"
+                >
+                  <Linkedin className="h-5 w-5" />
+                </a>
+                <a 
+                  href="https://github.com/hafizurrahman3096-design/myworkspace/commits?author=hafizurrahman3096-design" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-primary transition-colors"
+                  aria-label="GitHub"
+                >
+                  <Github className="h-5 w-5" />
+                </a>
+              </div>
+            </div>
+          </div>
+          
+          <div className="border-t pt-6 text-center text-sm text-muted-foreground">
+            <p>&copy; {new Date().getFullYear()} MedStudy PYQ Portal. All rights reserved.</p>
+          </div>
         </div>
       </footer>
     </div>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
@@ -24,12 +24,13 @@ const loginSchema = z.object({
 
 export default function AdminLogin() {
   const { login, isLoggingIn, user } = useAuth();
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
 
-  if (user) {
-    setLocation("/admin/dashboard");
-    return null;
-  }
+  useEffect(() => {
+    if (user) {
+      setLocation("/admin/dashboard");
+    }
+  }, [user, setLocation]);
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),

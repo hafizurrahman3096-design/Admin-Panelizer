@@ -1,8 +1,9 @@
 import { db } from "./db";
 import { eq, and, count } from "drizzle-orm";
 import {
-  admins, branches, semesters, pyqs,
+  admins, universities, branches, semesters, pyqs,
   type Admin, type InsertAdmin,
+  type University, type InsertUniversity,
   type Branch, type InsertBranch,
   type Semester, type InsertSemester,
   type Pyq, type InsertPyq, type PyqResponse,
@@ -15,8 +16,14 @@ export interface IStorage {
   createAdmin(admin: InsertAdmin): Promise<Admin>;
   getStats(): Promise<AdminStats>;
 
+  // Universities
+  getUniversities(): Promise<University[]>;
+  getUniversity(id: number): Promise<University | undefined>;
+  createUniversity(university: InsertUniversity): Promise<University>;
+  deleteUniversity(id: number): Promise<void>;
+
   // Branches
-  getBranches(): Promise<Branch[]>;
+  getBranches(universityId?: number): Promise<Branch[]>;
   getBranch(id: number): Promise<Branch | undefined>;
   createBranch(branch: InsertBranch): Promise<Branch>;
   deleteBranch(id: number): Promise<void>;
@@ -49,15 +56,46 @@ export class DatabaseStorage implements IStorage {
   async getStats(): Promise<AdminStats> {
     const [branchCount] = await db.select({ count: count() }).from(branches);
     const [pyqCount] = await db.select({ count: count() }).from(pyqs);
+    const [universityCount] = await db.select({ count: count() }).from(universities);
     return {
       totalBranches: branchCount.count,
       totalPyqs: pyqCount.count,
+      totalUniversities: universityCount.count,
     };
   }
 
+  // Universities
+  async getUniversities(): Promise<University[]> {
+    return await db.select().from(universities).orderBy(universities.name);
+  }
+
+  async getUniversity(id: number): Promise<University | undefined> {
+    const [university] = await db.select().from(universities).where(eq(universities.id, id));
+    return university;
+  }
+
+  async createUniversity(insertUniversity: InsertUniversity): Promise<University> {
+    const [university] = await db.insert(universities).values(insertUniversity).returning();
+    return university;
+  }
+
+  async deleteUniversity(id: number): Promise<void> {
+    // Delete all branches under this university
+    const universityBranches = await db.select().from(branches).where(eq(branches.universityId, id));
+    for (const branch of universityBranches) {
+      await this.deleteBranch(branch.id);
+    }
+    // Delete university
+    await db.delete(universities).where(eq(universities.id, id));
+  }
+
   // Branches
-  async getBranches(): Promise<Branch[]> {
-    return await db.select().from(branches).orderBy(branches.name);
+  async getBranches(universityId?: number): Promise<Branch[]> {
+    const query = db.select().from(branches);
+    if (universityId) {
+      return await query.where(eq(branches.universityId, universityId)).orderBy(branches.name);
+    }
+    return await query.orderBy(branches.name);
   }
 
   async getBranch(id: number): Promise<Branch | undefined> {
@@ -71,9 +109,6 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteBranch(id: number): Promise<void> {
-    // Note: This might fail if there are foreign keys (cascading delete not set in schema)
-    // For now, assume simple delete. In production, we'd delete related semesters/pyqs first or use cascade.
-    // Manually delete related items to be safe
     const branchSemesters = await db.select().from(semesters).where(eq(semesters.branchId, id));
     const semesterIds = branchSemesters.map(s => s.id);
     

@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
-import { insertBranchSchema, insertSemesterSchema } from "@shared/schema";
+import { insertUniversitySchema, insertBranchSchema, insertSemesterSchema } from "@shared/schema";
 import { z } from "zod";
 import express from "express";
 import session from "express-session";
@@ -28,7 +28,6 @@ const storageMulter = multer.diskStorage({
     cb(null, uploadDir);
   },
   filename: function (req, file, cb) {
-    // Sanitize filename and append timestamp
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
     const ext = path.extname(file.originalname);
     cb(null, file.fieldname + '-' + uniqueSuffix + ext);
@@ -63,12 +62,12 @@ async function comparePasswords(supplied: string, stored: string) {
   return timingSafeEqual(hashedBuf, suppliedBuf);
 }
 
-// Admin Seeding
-const ADMIN_USERNAME = "admin";
-const ADMIN_PASSWORD = "admin123"; // This is the secret password
+// Admin Seeding - NEW CREDENTIALS
+const ADMIN_USERNAME = "ssuhs";
+const ADMIN_PASSWORD = "Rahman@123";
 
 async function seedData() {
-  // Seed Admin
+  // Seed Admin - Clear old and seed new
   const existingAdmin = await storage.getAdminByUsername(ADMIN_USERNAME);
   if (!existingAdmin) {
     const hashedPassword = await hashPassword(ADMIN_PASSWORD);
@@ -79,22 +78,29 @@ async function seedData() {
     console.log(`Admin seeded: ${ADMIN_USERNAME} / ${ADMIN_PASSWORD}`);
   }
 
-  // Seed Branches if empty
-  const branches = await storage.getBranches();
-  if (branches.length === 0) {
-    console.log("Seeding initial branches...");
-    const mbbs = await storage.createBranch({ name: "MBBS" });
-    const bds = await storage.createBranch({ name: "BDS" });
-    const bmlt = await storage.createBranch({ name: "BMLT" });
-    const radiology = await storage.createBranch({ name: "Radiology" });
-    const dpharm = await storage.createBranch({ name: "D.Pharm" });
-    const bscNursing = await storage.createBranch({ name: "BSc Nursing" });
+  // Seed Universities if empty
+  const universities = await storage.getUniversities();
+  if (universities.length === 0) {
+    console.log("Seeding initial universities and branches...");
+    
+    // Create sample universities
+    const uni1 = await storage.createUniversity({ name: "SSUHS" });
+    const uni2 = await storage.createUniversity({ name: "University of Delhi" });
+    const uni3 = await storage.createUniversity({ name: "JAMIA Millia Islamia" });
 
-    // Seed Semesters for MBBS (example)
+    // Create branches for SSUHS
+    const mbbs = await storage.createBranch({ universityId: uni1.id, name: "MBBS" });
+    const bds = await storage.createBranch({ universityId: uni1.id, name: "BDS" });
+    const bmlt = await storage.createBranch({ universityId: uni1.id, name: "BMLT" });
+    const radiology = await storage.createBranch({ universityId: uni1.id, name: "Radiology" });
+    const dpharm = await storage.createBranch({ universityId: uni1.id, name: "D.Pharm" });
+    const bscNursing = await storage.createBranch({ universityId: uni1.id, name: "BSc Nursing" });
+
+    // Seed Semesters for MBBS
     for (let i = 1; i <= 9; i++) {
       await storage.createSemester({ branchId: mbbs.id, semesterNumber: i });
     }
-     // Seed Semesters for BDS (example)
+    // Seed Semesters for BDS
     for (let i = 1; i <= 4; i++) {
       await storage.createSemester({ branchId: bds.id, semesterNumber: i });
     }
@@ -154,7 +160,7 @@ export async function registerRoutes(
     if (!(req.session as any).userId) {
       return res.status(401).json({ message: "Not authenticated" });
     }
-    const admin = await storage.getAdminByUsername(ADMIN_USERNAME); // In single admin mode
+    const admin = await storage.getAdminByUsername(ADMIN_USERNAME);
     res.json(admin);
   });
 
@@ -164,9 +170,34 @@ export async function registerRoutes(
     res.json(stats);
   });
 
+  // === UNIVERSITIES API ===
+  app.get(api.universities.list.path, async (req, res) => {
+    const universities = await storage.getUniversities();
+    res.json(universities);
+  });
+
+  app.post(api.universities.create.path, requireAuth, async (req, res) => {
+    try {
+      const input = insertUniversitySchema.parse(req.body);
+      const university = await storage.createUniversity(input);
+      res.status(201).json(university);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  });
+
+  app.delete(api.universities.delete.path, requireAuth, async (req, res) => {
+    await storage.deleteUniversity(Number(req.params.id));
+    res.sendStatus(204);
+  });
+
   // === BRANCHES API ===
   app.get(api.branches.list.path, async (req, res) => {
-    const branches = await storage.getBranches();
+    const universityId = req.query.universityId ? Number(req.query.universityId) : undefined;
+    const branches = await storage.getBranches(universityId);
     res.json(branches);
   });
 
@@ -232,7 +263,6 @@ export async function registerRoutes(
         return res.status(400).json({ message: "No file uploaded" });
       }
 
-      // Construct file path to store in DB (relative path)
       const filePath = `/uploads/${req.file.filename}`;
       
       const input = {
@@ -254,7 +284,6 @@ export async function registerRoutes(
   app.delete(api.pyqs.delete.path, requireAuth, async (req, res) => {
     const pyq = await storage.getPyq(Number(req.params.id));
     if (pyq) {
-      // Try to delete file from disk
       const fullPath = path.join(process.cwd(), pyq.filePath);
       if (fs.existsSync(fullPath)) {
         fs.unlinkSync(fullPath);
