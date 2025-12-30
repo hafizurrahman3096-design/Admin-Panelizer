@@ -1,5 +1,7 @@
 import { Link, useLocation } from "wouter";
-import { BookOpen, GraduationCap, ArrowLeft, Mail, Phone, Instagram, Linkedin, Github } from "lucide-react";
+import { BookOpen, GraduationCap, ArrowLeft, Mail, Phone, Instagram, Linkedin, Github, Moon, Sun } from "lucide-react";
+import { useTheme } from "@/components/ThemeProvider";
+import { Button } from "@/components/ui/button";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -8,6 +10,7 @@ interface LayoutProps {
 
 export function Layout({ children, showBack }: LayoutProps) {
   const [location] = useLocation();
+  const { theme, toggleTheme } = useTheme();
   const isHome = location === "/";
 
   return (
@@ -34,13 +37,26 @@ export function Layout({ children, showBack }: LayoutProps) {
             </Link>
           </div>
 
-          <nav className="flex items-center gap-6">
+          <nav className="flex items-center gap-4">
             <Link href="/" className={`text-sm font-medium transition-colors hover:text-primary ${isHome ? "text-primary" : "text-muted-foreground"}`}>
               Home
             </Link>
             <Link href="/admin/login" className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary">
               Admin
             </Link>
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={toggleTheme}
+              className="rounded-full"
+              aria-label="Toggle dark mode"
+            >
+              {theme === "light" ? (
+                <Moon className="h-5 w-5" />
+              ) : (
+                <Sun className="h-5 w-5" />
+              )}
+            </Button>
           </nav>
         </div>
       </header>
