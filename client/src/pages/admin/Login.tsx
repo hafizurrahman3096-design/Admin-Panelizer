@@ -52,8 +52,8 @@ export default function AdminLogin() {
             <GraduationCap className="h-8 w-8 text-primary" />
           </div>
           <div className="space-y-2">
-            <CardTitle className="text-2xl font-bold font-display">Admin Portal</CardTitle>
-            <CardDescription>Enter your credentials to manage resources</CardDescription>
+            <CardTitle className="text-2xl font-bold font-display">MedPrep Library</CardTitle>
+            <CardDescription>Admin Login - Enter your credentials</CardDescription>
           </div>
         </CardHeader>
         <CardContent>

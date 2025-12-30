@@ -29,7 +29,7 @@ export function Layout({ children, showBack }: LayoutProps) {
                 <GraduationCap className="h-6 w-6 text-primary" />
               </div>
               <span className="font-display font-bold text-xl tracking-tight hidden sm:inline-block">
-                MedStudy<span className="text-primary">PYQ</span>
+                MedPrep<span className="text-primary">Library</span>
               </span>
             </Link>
           </div>
@@ -54,8 +54,8 @@ export function Layout({ children, showBack }: LayoutProps) {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
             {/* Brand */}
             <div className="text-center md:text-left">
-              <p className="font-bold text-foreground mb-2">MedStudyPYQ</p>
-              <p className="text-sm text-muted-foreground">Helping medical students succeed, one question at a time.</p>
+              <p className="font-bold text-foreground mb-2">MedPrep Library</p>
+              <p className="text-sm text-muted-foreground">Access previous year question papers for medical exams. Study smarter, succeed faster.</p>
             </div>
             
             {/* Contact Info */}
@@ -109,7 +109,7 @@ export function Layout({ children, showBack }: LayoutProps) {
           </div>
           
           <div className="border-t pt-6 text-center text-sm text-muted-foreground">
-            <p>&copy; {new Date().getFullYear()} MedStudy PYQ Portal. All rights reserved.</p>
+            <p>&copy; {new Date().getFullYear()} MedPrep Library. All rights reserved.</p>
           </div>
         </div>
       </footer>

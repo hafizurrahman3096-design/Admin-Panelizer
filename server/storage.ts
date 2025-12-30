@@ -89,6 +89,11 @@ export class DatabaseStorage implements IStorage {
     await db.delete(universities).where(eq(universities.id, id));
   }
 
+  async updateUniversityLogo(id: number, logoPath: string): Promise<University | undefined> {
+    const [university] = await db.update(universities).set({ logoPath }).where(eq(universities.id, id)).returning();
+    return university;
+  }
+
   // Branches
   async getBranches(universityId?: number): Promise<Branch[]> {
     const query = db.select().from(branches);

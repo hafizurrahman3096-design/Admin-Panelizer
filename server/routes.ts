@@ -37,10 +37,12 @@ const storageMulter = multer.diskStorage({
 const upload = multer({ 
   storage: storageMulter,
   fileFilter: (req, file, cb) => {
-    if (file.mimetype === 'application/pdf') {
+    if (file.fieldname === 'file' && file.mimetype === 'application/pdf') {
+      cb(null, true);
+    } else if (file.fieldname === 'logo' && ['image/png', 'image/jpeg'].includes(file.mimetype)) {
       cb(null, true);
     } else {
-      cb(new Error('Only PDF files are allowed!'));
+      cb(new Error('Invalid file type!'));
     }
   },
   limits: {
@@ -257,13 +259,27 @@ export async function registerRoutes(
   });
 
   // Upload PYQ
-  app.post(api.pyqs.create.path, requireAuth, upload.single('file'), async (req, res) => {
+  app.post(api.pyqs.create.path, requireAuth, upload.fields([
+    { name: 'file', maxCount: 1 },
+    { name: 'logo', maxCount: 1 }
+  ]), async (req, res) => {
     try {
-      if (!req.file) {
-        return res.status(400).json({ message: "No file uploaded" });
+      const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
+      
+      if (!files || !files.file || files.file.length === 0) {
+        return res.status(400).json({ message: "No PDF file uploaded" });
       }
 
-      const filePath = `/uploads/${req.file.filename}`;
+      const filePath = `/uploads/${files.file[0].filename}`;
+      let logoPath: string | undefined;
+      
+      if (files.logo && files.logo.length > 0) {
+        logoPath = `/uploads/${files.logo[0].filename}`;
+        const universityId = Number(req.body.universityId);
+        if (universityId) {
+          await storage.updateUniversityLogo(universityId, logoPath);
+        }
+      }
       
       const input = {
         branchId: Number(req.body.branchId),

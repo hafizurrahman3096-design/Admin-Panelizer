@@ -35,8 +35,8 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const SidebarContent = () => (
     <div className="flex flex-col h-full py-4">
       <div className="px-6 mb-8">
-        <h1 className="font-display font-bold text-xl text-primary">Admin Portal</h1>
-        <p className="text-xs text-muted-foreground mt-1">Manage academic resources</p>
+        <h1 className="font-display font-bold text-xl text-primary">MedPrep Library</h1>
+        <p className="text-xs text-muted-foreground mt-1">Admin Dashboard</p>
       </div>
       
       <nav className="flex-1 px-4 space-y-1">
