@@ -190,9 +190,12 @@ export function PyqUploadDialog() {
                             <Loader2 className="h-4 w-4 animate-spin" />
                           </div>
                         ) : filteredSemesters.length === 0 ? (
-                          <div className="px-2 py-1.5 text-sm text-muted-foreground">
-                            No semesters found
-                          </div>
+                          // If no semesters are found in DB, show 1-8 as default for better UX
+                          [1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
+                            <SelectItem key={num} value={String(num)}>
+                              Semester {num}
+                            </SelectItem>
+                          ))
                         ) : (
                           filteredSemesters.sort((a, b) => a.semesterNumber - b.semesterNumber).map((s) => (
                             <SelectItem key={s.id} value={String(s.id)}>

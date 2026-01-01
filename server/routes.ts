@@ -281,9 +281,28 @@ export async function registerRoutes(
         }
       }
       
+      // Ensure semester exists for the branch, or create it if using default 1-8
+      const branchId = Number(req.body.branchId);
+      const semesterNum = Number(req.body.semesterId);
+      let semesterId: number;
+
+      const existingSemesters = await storage.getSemesters(branchId);
+      const matchedSemester = existingSemesters.find(s => s.semesterNumber === semesterNum);
+
+      if (matchedSemester) {
+        semesterId = matchedSemester.id;
+      } else {
+        // Create the semester if it doesn't exist (handle the 1-8 default case)
+        const newSemester = await storage.createSemester({
+          branchId,
+          semesterNumber: semesterNum
+        });
+        semesterId = newSemester.id;
+      }
+
       const input = {
-        branchId: Number(req.body.branchId),
-        semesterId: Number(req.body.semesterId),
+        branchId,
+        semesterId,
         year: Number(req.body.year),
         subjectName: req.body.subjectName,
         filePath: filePath,
