@@ -119,7 +119,7 @@ export function PyqUploadDialog() {
                       field.onChange(val);
                       form.setValue("branchId", "");
                       form.setValue("semesterId", "");
-                    }} value={field.value}>
+                    }} value={field.value || ""}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select University" />
@@ -147,7 +147,7 @@ export function PyqUploadDialog() {
                     <Select onValueChange={(val) => {
                       field.onChange(val);
                       form.setValue("semesterId", "");
-                    }} value={field.value} disabled={!selectedUniversityId}>
+                    }} value={field.value || ""} disabled={!selectedUniversityId}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select Branch" />
@@ -176,7 +176,7 @@ export function PyqUploadDialog() {
                     <FormLabel>Semester</FormLabel>
                     <Select 
                       onValueChange={field.onChange} 
-                      value={field.value}
+                      value={field.value || ""}
                       disabled={!selectedBranchId}
                     >
                       <FormControl>
@@ -203,7 +203,7 @@ export function PyqUploadDialog() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Year</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <Select onValueChange={field.onChange} value={field.value || ""}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Year" />
@@ -230,7 +230,7 @@ export function PyqUploadDialog() {
                 <FormItem>
                   <FormLabel>Subject Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. Anatomy" {...field} />
+                    <Input placeholder="e.g. Anatomy" {...field} value={field.value || ""} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
