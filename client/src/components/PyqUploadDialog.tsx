@@ -52,6 +52,13 @@ export function PyqUploadDialog() {
   
   const form = useForm<UploadFormValues>({
     resolver: zodResolver(uploadSchema),
+    defaultValues: {
+      universityId: "",
+      branchId: "",
+      semesterId: "",
+      year: "",
+      subjectName: "",
+    }
   });
 
   const selectedBranchId = form.watch("branchId");
@@ -180,11 +187,11 @@ export function PyqUploadDialog() {
                       disabled={!selectedBranchId}
                     >
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="w-full">
                           <SelectValue placeholder="Select Semester" />
                         </SelectTrigger>
                       </FormControl>
-                      <SelectContent>
+                      <SelectContent className="z-[100]">
                         {semestersLoading ? (
                           <div className="flex items-center justify-center py-2">
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -193,7 +200,7 @@ export function PyqUploadDialog() {
                           // If no semesters are found in DB, show 1-8 as default for better UX
                           [1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
                             <SelectItem key={num} value={String(num)}>
-                              Semester {num}
+                              {num}{num === 1 ? "st" : num === 2 ? "nd" : num === 3 ? "rd" : "th"} Sem
                             </SelectItem>
                           ))
                         ) : (
