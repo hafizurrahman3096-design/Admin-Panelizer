@@ -37,9 +37,9 @@ const uploadSchema = z.object({
   branchId: z.string().min(1, "Branch is required"),
   semesterId: z.string().min(1, "Semester is required"),
   year: z.string().min(4, "Valid year is required"),
-  subjectName: z.string().min(2, "Subject name is required"),
-  file: z.instanceof(FileList).refine((files) => files?.length === 1, "File is required"),
-  logo: z.instanceof(FileList).optional(),
+  subjectName: z.string().min(1, "Subject name is required"),
+  file: z.any().refine((files) => files?.length === 1, "PDF file is required"),
+  logo: z.any().optional(),
 });
 
 type UploadFormValues = z.infer<typeof uploadSchema>;
@@ -182,10 +182,7 @@ export function PyqUploadDialog() {
                   <FormItem>
                     <FormLabel>Semester</FormLabel>
                     <Select 
-                      onValueChange={(val) => {
-                        console.log("Semester selected:", val);
-                        field.onChange(val);
-                      }}
+                      onValueChange={field.onChange}
                       value={field.value || ""}
                       disabled={!selectedBranchId}
                     >
@@ -199,17 +196,10 @@ export function PyqUploadDialog() {
                           <div className="flex items-center justify-center py-2">
                             <Loader2 className="h-4 w-4 animate-spin" />
                           </div>
-                        ) : filteredSemesters.length === 0 ? (
-                          // If no semesters are found in DB, show 1-8 as default for better UX
+                        ) : (
                           [1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
                             <SelectItem key={num} value={String(num)}>
-                              {num}{num === 1 ? "st" : num === 2 ? "nd" : num === 3 ? "rd" : "th"} Sem
-                            </SelectItem>
-                          ))
-                        ) : (
-                          filteredSemesters.sort((a, b) => a.semesterNumber - b.semesterNumber).map((s) => (
-                            <SelectItem key={s.id} value={String(s.id)}>
-                              Semester {s.semesterNumber}
+                              {num}{num === 1 ? "st" : num === 2 ? "nd" : num === 3 ? "rd" : "th"} Semester
                             </SelectItem>
                           ))
                         )}
@@ -232,7 +222,7 @@ export function PyqUploadDialog() {
                           <SelectValue placeholder="Year" />
                         </SelectTrigger>
                       </FormControl>
-                      <SelectContent>
+                      <SelectContent position="popper" sideOffset={5} className="z-[100] min-w-[var(--radix-select-trigger-width)] max-h-[300px] overflow-y-auto">
                         {years.map((y) => (
                           <SelectItem key={y} value={String(y)}>
                             {y}
