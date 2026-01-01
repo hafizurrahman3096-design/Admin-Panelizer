@@ -36,28 +36,30 @@ export default function Home() {
           </p>
           
           <div className="max-w-2xl mx-auto space-y-4">
-            <Select value={selectedUniversity || "all"} onValueChange={setSelectedUniversity}>
-              <SelectTrigger className="py-6 text-lg rounded-2xl shadow-lg border-primary/10 focus:border-primary bg-background">
-                <SelectValue placeholder="Select your university..." />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Universities</SelectItem>
-                {universities?.map((uni) => (
-                  <SelectItem key={uni.id} value={uni.id.toString()}>
-                    {uni.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-              <Input 
-                className="pl-10 py-6 text-lg rounded-2xl shadow-lg border-primary/10 focus:border-primary focus:ring-4 focus:ring-primary/10 bg-background"
-                placeholder="Search for your branch..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Select value={selectedUniversity || "all"} onValueChange={setSelectedUniversity}>
+                <SelectTrigger className="h-12 text-base rounded-xl shadow-sm border-primary/10 focus:border-primary bg-background">
+                  <SelectValue placeholder="Select University" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Universities</SelectItem>
+                  {universities?.map((uni) => (
+                    <SelectItem key={uni.id} value={uni.id.toString()}>
+                      {uni.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input 
+                  className="pl-9 h-12 text-base rounded-xl shadow-sm border-primary/10 focus:border-primary focus:ring-4 focus:ring-primary/10 bg-background"
+                  placeholder="Search for your branch..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
             </div>
           </div>
         </div>
