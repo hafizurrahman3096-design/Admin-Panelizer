@@ -182,7 +182,10 @@ export function PyqUploadDialog() {
                   <FormItem>
                     <FormLabel>Semester</FormLabel>
                     <Select 
-                      onValueChange={field.onChange} 
+                      onValueChange={(val) => {
+                        console.log("Semester selected:", val);
+                        field.onChange(val);
+                      }}
                       value={field.value || ""}
                       disabled={!selectedBranchId}
                     >
@@ -191,7 +194,7 @@ export function PyqUploadDialog() {
                           <SelectValue placeholder="Select Semester" />
                         </SelectTrigger>
                       </FormControl>
-                      <SelectContent className="z-[100]">
+                      <SelectContent position="popper" sideOffset={5} className="z-[100] min-w-[var(--radix-select-trigger-width)] max-h-[300px] overflow-y-auto">
                         {semestersLoading ? (
                           <div className="flex items-center justify-center py-2">
                             <Loader2 className="h-4 w-4 animate-spin" />
