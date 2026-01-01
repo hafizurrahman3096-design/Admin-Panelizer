@@ -56,10 +56,10 @@ export function PyqUploadDialog() {
 
   const selectedBranchId = form.watch("branchId");
   const selectedUniversityId = form.watch("universityId");
-  const { semesters } = useSemesters(selectedBranchId ? parseInt(selectedBranchId) : undefined);
+  const { semesters, isLoading: semestersLoading } = useSemesters(selectedBranchId ? parseInt(selectedBranchId) : undefined);
   
   const filteredBranches = branches?.filter(b => !selectedUniversityId || b.universityId === parseInt(selectedUniversityId));
-  const filteredSemesters = semesters?.filter(s => !selectedBranchId || s.branchId === parseInt(selectedBranchId));
+  const filteredSemesters = semesters || [];
 
   async function onSubmit(values: UploadFormValues) {
     const formData = new FormData();
@@ -185,11 +185,21 @@ export function PyqUploadDialog() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {filteredSemesters?.map((s) => (
-                          <SelectItem key={s.id} value={String(s.id)}>
-                            Semester {s.semesterNumber}
-                          </SelectItem>
-                        ))}
+                        {semestersLoading ? (
+                          <div className="flex items-center justify-center py-2">
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          </div>
+                        ) : filteredSemesters.length === 0 ? (
+                          <div className="px-2 py-1.5 text-sm text-muted-foreground">
+                            No semesters found
+                          </div>
+                        ) : (
+                          filteredSemesters.sort((a, b) => a.semesterNumber - b.semesterNumber).map((s) => (
+                            <SelectItem key={s.id} value={String(s.id)}>
+                              Semester {s.semesterNumber}
+                            </SelectItem>
+                          ))
+                        )}
                       </SelectContent>
                     </Select>
                     <FormMessage />
