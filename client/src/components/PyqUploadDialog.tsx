@@ -38,6 +38,7 @@ const uploadSchema = z.object({
   semesterId: z.string().min(1, "Semester is required"),
   year: z.string().min(4, "Valid year is required"),
   subjectName: z.string().min(1, "Subject name is required"),
+  type: z.string().min(1, "Type is required"),
   file: z.any().refine((files) => files?.length === 1, "PDF file is required"),
   logo: z.any().optional(),
 });
@@ -58,6 +59,7 @@ export function PyqUploadDialog() {
       semesterId: "",
       year: "",
       subjectName: "",
+      type: "regular",
     }
   });
 
@@ -74,6 +76,7 @@ export function PyqUploadDialog() {
     formData.append("semesterId", values.semesterId);
     formData.append("year", values.year);
     formData.append("subjectName", values.subjectName);
+    formData.append("type", values.type);
     formData.append("file", values.file[0]);
     if (values.logo && values.logo.length > 0) {
       formData.append("logo", values.logo[0]);
@@ -236,19 +239,44 @@ export function PyqUploadDialog() {
               />
             </div>
 
-            <FormField
-              control={form.control}
-              name="subjectName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Subject Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g. Anatomy" {...field} value={field.value || ""} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="type"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Type</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value || ""}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select Type" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="regular">Regular</SelectItem>
+                        <SelectItem value="supplementary">Supplementary</SelectItem>
+                        <SelectItem value="re-evaluation">Re-evaluation</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="subjectName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Subject Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g. Anatomy" {...field} value={field.value || ""} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             <div className="space-y-4">
               <FormField

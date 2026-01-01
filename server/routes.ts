@@ -306,6 +306,7 @@ export async function registerRoutes(
         year: Number(req.body.year),
         subjectName: req.body.subjectName,
         filePath: filePath,
+        type: req.body.type || "regular",
       };
 
       const pyq = await storage.createPyq(input);

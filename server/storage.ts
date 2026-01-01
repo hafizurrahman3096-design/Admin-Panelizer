@@ -150,11 +150,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   // PYQs
-  async getPyqs(filters?: { branchId?: number; semesterId?: number; year?: number }): Promise<PyqResponse[]> {
+  async getPyqs(filters?: { branchId?: number; semesterId?: number; year?: number; type?: string }): Promise<PyqResponse[]> {
     let conditions = [];
     if (filters?.branchId) conditions.push(eq(pyqs.branchId, filters.branchId));
     if (filters?.semesterId) conditions.push(eq(pyqs.semesterId, filters.semesterId));
     if (filters?.year) conditions.push(eq(pyqs.year, filters.year));
+    if (filters?.type) conditions.push(eq(pyqs.type, filters.type));
 
     const result = await db.query.pyqs.findMany({
       where: conditions.length > 0 ? and(...conditions) : undefined,

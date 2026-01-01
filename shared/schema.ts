@@ -36,6 +36,7 @@ export const pyqs = pgTable("pyqs", {
   year: integer("year").notNull(), // e.g., 2023
   subjectName: text("subject_name").notNull(),
   filePath: text("file_path").notNull(),
+  type: text("type").notNull().default("regular"), // e.g., "regular", "supplementary", etc.
   uploadDate: timestamp("upload_date").defaultNow(),
 });
 

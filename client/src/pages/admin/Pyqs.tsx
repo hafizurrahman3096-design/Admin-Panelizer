@@ -26,6 +26,7 @@ export default function ManagePyqs() {
   const filteredPyqs = pyqs?.filter(p => 
     p.subjectName.toLowerCase().includes(search.toLowerCase()) ||
     p.branch?.name.toLowerCase().includes(search.toLowerCase()) ||
+    (p as any).type?.toLowerCase().includes(search.toLowerCase()) ||
     p.year.toString().includes(search)
   );
 
@@ -42,7 +43,7 @@ export default function ManagePyqs() {
       <div className="mb-6 relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input 
-          placeholder="Search by subject, branch or year..." 
+          placeholder="Search by subject, branch, type or year..." 
           className="pl-9 bg-card"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -54,6 +55,7 @@ export default function ManagePyqs() {
           <TableHeader>
             <TableRow>
               <TableHead>Subject</TableHead>
+              <TableHead>Type</TableHead>
               <TableHead>Branch / Sem</TableHead>
               <TableHead>Year</TableHead>
               <TableHead>Uploaded</TableHead>
@@ -63,13 +65,13 @@ export default function ManagePyqs() {
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-12">
+                <TableCell colSpan={6} className="text-center py-12">
                   <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
                 </TableCell>
               </TableRow>
             ) : filteredPyqs?.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-12 text-muted-foreground">
+                <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
                   No question papers found.
                 </TableCell>
               </TableRow>
@@ -81,6 +83,9 @@ export default function ManagePyqs() {
                       <FileText className="h-4 w-4 text-primary" />
                       {pyq.subjectName}
                     </div>
+                  </TableCell>
+                  <TableCell className="capitalize">
+                    {(pyq as any).type || 'regular'}
                   </TableCell>
                   <TableCell>
                     {pyq.branch?.name} - Sem {pyq.semester?.semesterNumber}
