@@ -6,6 +6,7 @@ import { Loader2, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { PyqUploadDialog } from "@/components/PyqUploadDialog";
 
 export default function Home() {
   const { branches, isLoading: branchesLoading } = useBranches();
@@ -35,7 +36,7 @@ export default function Home() {
             Access a comprehensive collection of previous year question papers for MBBS, BDS, and other medical streams. Organized, searchable, and always free.
           </p>
           
-          <div className="max-w-2xl mx-auto space-y-4">
+          <div className="max-w-2xl mx-auto space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Select value={selectedUniversity || "all"} onValueChange={setSelectedUniversity}>
                 <SelectTrigger className="h-12 text-base rounded-xl shadow-sm border-primary/10 focus:border-primary bg-background">
@@ -60,6 +61,11 @@ export default function Home() {
                   onChange={(e) => setSearch(e.target.value)}
                 />
               </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4 border-t border-primary/10">
+              <p className="text-sm text-muted-foreground">Have a paper to contribute?</p>
+              <PyqUploadDialog />
             </div>
           </div>
         </div>

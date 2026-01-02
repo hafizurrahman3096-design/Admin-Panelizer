@@ -258,8 +258,8 @@ export async function registerRoutes(
     res.json(pyqs);
   });
 
-  // Upload PYQ
-  app.post(api.pyqs.create.path, requireAuth, upload.fields([
+  // Upload PYQ (Public)
+  app.post(api.pyqs.create.path, upload.fields([
     { name: 'file', maxCount: 1 },
     { name: 'logo', maxCount: 1 }
   ]), async (req, res) => {

@@ -50,7 +50,7 @@ export function PyqUploadDialog() {
   const { universities } = useUniversities();
   const { branches } = useBranches();
   const { createPyq, isCreating } = usePyqs();
-  
+
   const form = useForm<UploadFormValues>({
     resolver: zodResolver(uploadSchema),
     defaultValues: {
@@ -60,290 +60,238 @@ export function PyqUploadDialog() {
       year: "",
       subjectName: "",
       type: "regular",
-    }
+    },
   });
 
-  const selectedBranchId = form.watch("branchId");
   const selectedUniversityId = form.watch("universityId");
-  const { semesters, isLoading: semestersLoading } = useSemesters(selectedBranchId ? parseInt(selectedBranchId) : undefined);
-  
-  const filteredBranches = branches?.filter(b => !selectedUniversityId || b.universityId === parseInt(selectedUniversityId));
-  const filteredSemesters = semesters || [];
+  const selectedBranchId = form.watch("branchId");
+
+  const filteredBranches = branches?.filter(
+    (b) =>
+      !selectedUniversityId || b.universityId === Number(selectedUniversityId),
+  );
+
+  const currentYear = new Date().getFullYear();
+  const years = Array.from({ length: 10 }, (_, i) => currentYear - i);
 
   async function onSubmit(values: UploadFormValues) {
     const formData = new FormData();
-    formData.append("branchId", values.branchId);
-    formData.append("semesterId", values.semesterId);
-    formData.append("year", values.year);
-    formData.append("subjectName", values.subjectName);
-    formData.append("type", values.type);
-    formData.append("file", values.file[0]);
-    if (values.logo && values.logo.length > 0) {
-      formData.append("logo", values.logo[0]);
-    }
+    Object.entries(values).forEach(([key, value]: any) => {
+      if (value instanceof FileList) {
+        formData.append(key, value[0]);
+      } else if (value) {
+        formData.append(key, value);
+      }
+    });
 
-    try {
-      await createPyq(formData);
-      setOpen(false);
-      form.reset({
-        universityId: "",
-        branchId: "",
-        semesterId: "",
-        year: "",
-        subjectName: "",
-        file: undefined,
-        logo: undefined
-      });
-    } catch (error) {
-      console.error(error);
-    }
+    await createPyq(formData);
+    setOpen(false);
+    form.reset();
   }
-
-  // Generate recent years
-  const currentYear = new Date().getFullYear();
-  const years = Array.from({ length: 10 }, (_, i) => currentYear - i);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="gap-2 shadow-lg hover:shadow-primary/25">
+        <Button className="gap-2">
           <Upload className="h-4 w-4" />
           Upload PYQ
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[550px] max-h-[90vh] overflow-y-auto">
+
+      {/* ✅ IMPORTANT FIX */}
+      <DialogContent className="sm:max-w-[550px] overflow-visible">
         <DialogHeader>
           <DialogTitle>Upload Question Paper</DialogTitle>
         </DialogHeader>
-        
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 px-1">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="universityId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>University</FormLabel>
-                    <Select onValueChange={(val) => {
-                      field.onChange(val);
-                      form.setValue("branchId", "");
-                      form.setValue("semesterId", "");
-                    }} value={field.value || ""}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select University" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {universities?.map((u) => (
-                          <SelectItem key={u.id} value={String(u.id)}>
-                            {u.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
 
-              <FormField
-                control={form.control}
-                name="branchId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Branch</FormLabel>
-                    <Select onValueChange={(val) => {
-                      field.onChange(val);
-                      form.setValue("semesterId", "");
-                    }} value={field.value || ""} disabled={!selectedUniversityId}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select Branch" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {filteredBranches?.map((b) => (
-                          <SelectItem key={b.id} value={String(b.id)}>
-                            {b.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="semesterId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Semester</FormLabel>
-                    <Select 
-                      onValueChange={field.onChange}
-                      value={field.value || ""}
-                      disabled={!selectedBranchId}
-                    >
-                      <FormControl>
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select Semester" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent position="popper" sideOffset={5} className="z-[100] min-w-[var(--radix-select-trigger-width)] max-h-[300px] overflow-y-auto">
-                        {semestersLoading ? (
-                          <div className="flex items-center justify-center py-2">
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                          </div>
-                        ) : (
-                          [1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
-                            <SelectItem key={num} value={String(num)}>
-                              {num}{num === 1 ? "st" : num === 2 ? "nd" : num === 3 ? "rd" : "th"} Semester
+        {/* ✅ SCROLL CONTAINER */}
+        <div className="max-h-[90vh] overflow-y-auto px-1">
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              {/* University + Branch */}
+              <div className="grid sm:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="universityId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>University</FormLabel>
+                      <Select
+                        value={field.value}
+                        onValueChange={(v) => {
+                          field.onChange(v);
+                          form.setValue("branchId", "");
+                          form.setValue("semesterId", "");
+                        }}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select University" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent className="z-50">
+                          {universities?.map((u) => (
+                            <SelectItem key={u.id} value={String(u.id)}>
+                              {u.name}
                             </SelectItem>
-                          ))
-                        )}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-              <FormField
-                control={form.control}
-                name="year"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Year</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value || ""}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Year" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent position="popper" sideOffset={5} className="z-[100] min-w-[var(--radix-select-trigger-width)] max-h-[300px] overflow-y-auto">
-                        {years.map((y) => (
-                          <SelectItem key={y} value={String(y)}>
-                            {y}
+                <FormField
+                  control={form.control}
+                  name="branchId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Branch</FormLabel>
+                      <Select
+                        value={field.value}
+                        onValueChange={(v) => {
+                          field.onChange(v);
+                          form.setValue("semesterId", "");
+                        }}
+                        disabled={!selectedUniversityId}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select Branch" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent className="z-50">
+                          {filteredBranches?.map((b) => (
+                            <SelectItem key={b.id} value={String(b.id)}>
+                              {b.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* Semester + Year */}
+              <div className="grid sm:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="semesterId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Semester</FormLabel>
+                      <Select
+                        value={field.value}
+                        onValueChange={field.onChange}
+                        disabled={!selectedBranchId}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select Semester" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent className="z-50 max-h-[300px] overflow-y-auto">
+                          {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                            <SelectItem key={n} value={String(n)}>
+                              {n}
+                              {["st", "nd", "rd"][n - 1] || "th"} Semester
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="year"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Year</FormLabel>
+                      <Select
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Year" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent className="z-50">
+                          {years.map((y) => (
+                            <SelectItem key={y} value={String(y)}>
+                              {y}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* Subject + Type */}
+              <div className="grid sm:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="type"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Type</FormLabel>
+                      <Select
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Type" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent className="z-50">
+                          <SelectItem value="regular">Regular</SelectItem>
+                          <SelectItem value="supplementary">
+                            Supplementary
                           </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+                          <SelectItem value="re-evaluation">
+                            Re-evaluation
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="type"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Type</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value || ""}>
+                <FormField
+                  control={form.control}
+                  name="subjectName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Subject Name</FormLabel>
                       <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select Type" />
-                        </SelectTrigger>
+                        <Input placeholder="e.g. Anatomy" {...field} />
                       </FormControl>
-                      <SelectContent>
-                        <SelectItem value="regular">Regular</SelectItem>
-                        <SelectItem value="supplementary">Supplementary</SelectItem>
-                        <SelectItem value="re-evaluation">Re-evaluation</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
-              <FormField
-                control={form.control}
-                name="subjectName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Subject Name</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g. Anatomy" {...field} value={field.value || ""} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="space-y-4">
-              <FormField
-                control={form.control}
-                name="logo"
-                render={({ field: { onChange, value, ...field } }) => (
-                  <FormItem>
-                    <FormLabel>University Logo (Optional)</FormLabel>
-                    <FormControl>
-                      <div className="flex items-center justify-center w-full">
-                        <label className="flex flex-col items-center justify-center w-full min-h-[80px] border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50 transition-colors p-4 text-center">
-                          <FileUp className="w-6 h-6 mb-1 text-muted-foreground" />
-                          <p className="text-xs text-muted-foreground">
-                            {value && value.length > 0 ? value[0].name : "Upload Logo (PNG, JPG)"}
-                          </p>
-                          <input 
-                            type="file" 
-                            className="hidden" 
-                            accept=".png,.jpg,.jpeg"
-                            onChange={(e) => onChange(e.target.files)}
-                            {...field}
-                          />
-                        </label>
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="file"
-                render={({ field: { onChange, value, ...field } }) => (
-                  <FormItem>
-                    <FormLabel>PDF File</FormLabel>
-                    <FormControl>
-                      <div className="flex items-center justify-center w-full">
-                        <label className="flex flex-col items-center justify-center w-full min-h-[100px] border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50 transition-colors p-4 text-center">
-                          <Upload className="w-8 h-8 mb-2 text-muted-foreground" />
-                          <p className="text-sm text-muted-foreground">
-                            {value && value.length > 0 ? value[0].name : "Upload PDF Question Paper"}
-                          </p>
-                          <input 
-                            type="file" 
-                            className="hidden" 
-                            accept=".pdf"
-                            onChange={(e) => onChange(e.target.files)}
-                            {...field}
-                          />
-                        </label>
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="flex justify-end pt-2">
               <Button type="submit" disabled={isCreating} className="w-full">
-                {isCreating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isCreating ? "Uploading..." : "Upload Question Paper"}
+                {isCreating && (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                )}
+                Upload Question Paper
               </Button>
-            </div>
-          </form>
-        </Form>
+            </form>
+          </Form>
+        </div>
       </DialogContent>
     </Dialog>
   );
