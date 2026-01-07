@@ -65,6 +65,8 @@ export function PyqUploadDialog() {
 
   const selectedUniversityId = form.watch("universityId");
   const selectedBranchId = form.watch("branchId");
+  const selectedBranch = branches?.find(b => b.id === Number(selectedBranchId));
+  const isDPharm = selectedBranch?.name.includes("D.Pharm");
 
   const filteredBranches = branches?.filter(
     (b) =>
@@ -182,7 +184,7 @@ export function PyqUploadDialog() {
                   name="semesterId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Semester</FormLabel>
+                      <FormLabel>{isDPharm ? "Year" : "Semester"}</FormLabel>
                       <Select
                         value={field.value}
                         onValueChange={field.onChange}
@@ -190,14 +192,20 @@ export function PyqUploadDialog() {
                       >
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select Semester" />
+                            <SelectValue placeholder={isDPharm ? "Select Year" : "Select Semester"} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent className="z-50 max-h-[300px] overflow-y-auto">
                           {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                             <SelectItem key={n} value={String(n)}>
                               {n}
-                              {["st", "nd", "rd"][n - 1] || "th"} Semester
+                              {isDPharm ? (
+                                n === 1 ? "st Year" : n === 2 ? "nd Year" : n === 3 ? "rd Year" : "th Year"
+                              ) : (
+                                <>
+                                  {["st", "nd", "rd"][n - 1] || "th"} Semester
+                                </>
+                              )}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -212,7 +220,7 @@ export function PyqUploadDialog() {
                   name="year"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Year</FormLabel>
+                      <FormLabel>Exam Year</FormLabel>
                       <Select
                         value={field.value}
                         onValueChange={field.onChange}
@@ -282,6 +290,36 @@ export function PyqUploadDialog() {
                   )}
                 />
               </div>
+
+              <FormField
+                control={form.control}
+                name="file"
+                render={({ field: { onChange, value, ...field } }) => (
+                  <FormItem>
+                    <FormLabel>PDF File</FormLabel>
+                    <FormControl>
+                      <div className="flex items-center justify-center w-full">
+                        <label className="flex flex-col items-center justify-center w-full min-h-[100px] border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50 transition-colors p-4 text-center">
+                          <Upload className="w-8 h-8 mb-2 text-muted-foreground" />
+                          <p className="text-sm text-muted-foreground">
+                            {value && value.length > 0
+                              ? value[0].name
+                              : "Upload PDF Question Paper"}
+                          </p>
+                          <input
+                            type="file"
+                            className="hidden"
+                            accept=".pdf"
+                            onChange={(e) => onChange(e.target.files)}
+                            {...field}
+                          />
+                        </label>
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <Button type="submit" disabled={isCreating} className="w-full">
                 {isCreating && (
